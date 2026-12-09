@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Project Rajut</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #faf8ec; color: #182b24; margin: 0; padding: 20px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid rgba(24,96,73,.16); border-radius: 14px; padding: 22px; box-shadow: 0 4px 16px rgba(24,96,73,.06); }
+    h1 { font-size: 21px; margin: 0 0 6px; color: #186049; }
+    p.sub { font-size: 13.5px; color: #52665e; margin: 0 0 18px; }
+    .row-form { display: flex; gap: 10px; }
+    input { flex: 1; padding: 11px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; text-transform: uppercase; font-weight: 700; }
+    .btn { padding: 11px 18px; border: none; border-radius: 8px; background: #186049; color: #fff; font-weight: 700; cursor: pointer; }
+    .err { color: #b91c1c; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    #project-list-section { display: none; margin-top: 20px; }
+    .project-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border: 1px solid rgba(24,96,73,.15); border-radius: 10px; margin-bottom: 10px; background: #fff; }
+    .project-item strong { display: block; font-size: 15px; color: #186049; }
+    .project-item span { font-size: 12.5px; color: #52665e; }
+    .link-btn { text-decoration: none; background: #d98327; color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .link-btn:hover { background: #b86b1b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="gate-section" class="card">
+      <h1>Akses Daftar Project Rajut</h1>
+      <p class="sub">Masukkan kode akses sekali pakai untuk membuka daftar project rajut.</p>
+      <div class="row-form">
+        <input type="text" id="code-input" placeholder="Contoh: RJT-8K4P2M" />
+        <button type="button" id="btn-unlock" class="btn">Buka Daftar</button>
+      </div>
+      <div id="err-msg" class="err"></div>
+    </div>
+
+    <div id="project-list-section" class="card">
+      <h1>Daftar Project Rajut</h1>
+      <p class="sub">Pilih project di bawah ini. Setiap project membuka tautan panduannya masing-masing.</p>
+      <div id="project-items"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyW1jbyBOGPJ0cG8aGEtLhE3UfK1L4Llp5RQPe--iAvCjxJ8qaCKoNxCjOPLmlIYjdz/exec";
+
+    // Daftarkan link berbeda untuk setiap project rajut di sini
+    const RAJUT_PROJECTS = [
+      {
+        title: "Project Rajut 1 — Tote Bag Dasar",
+        desc: "Pola rantai, single crochet, dan ukuran alas tas.",
+        url: "https://akunanda.github.io/rajut-project-1/"
+      },
+      {
+        title: "Project Rajut 2 — Pouch Ritsleting",
+        desc: "Teknik sambungan rapi dan pemasangan furing/ritsleting.",
+        url: "https://akunanda.github.io/rajut-project-2/"
+      },
+      {
+        title: "Project Rajut 3 — Coaster / Tatakan Gelas",
+        desc: "Pola melingkar (magic ring) dan variasi motif tepi.",
+        url: "https://akunanda.github.io/rajut-project-3/"
+      }
+    ];
+
+    function renderProjects() {
+      const container = document.getElementById("project-items");
+      container.innerHTML = RAJUT_PROJECTS.map((p) => `
+        <div class="project-item">
+          <div>
+            <strong>${p.title}</strong>
+            <span>${p.desc}</span>
+          </div>
+          <a href="${p.url}" target="_blank" rel="noopener" class="link-btn">Buka Link &rarr;</a>
+        </div>
+      `).join("");
+    }
+
+    async function verifyCode(code) {
+      const errEl = document.getElementById("err-msg");
+      errEl.textContent = "";
+      if (!code) {
+        errEl.textContent = "Masukkan kode akses terlebih dahulu.";
+        return;
+      }
+
+      errEl.style.color = "#186049";
+      errEl.textContent = "Memverifikasi kode...";
+
+      try {
+        const res = await fetch(`${GAS_URL}?action=verify_and_consume&code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (data.valid) {
+          renderProjects();
+          document.getElementById("gate-section").style.display = "none";
+          document.getElementById("project-list-section").style.display = "block";
+        } else {
+          errEl.style.color = "#b91c1c";
+          errEl.textContent = data.message || "Kode tidak valid.";
+        }
+      } catch (e) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = "Gagal menghubungi server verifikasi.";
+      }
+    }
+
+    document.getElementById("btn-unlock").addEventListener("click", () => {
+      const val = document.getElementById("code-input").value.trim().toUpperCase();
+      verifyCode(val);
+    });
+
+    // Jika datang dari tombol sukses.html (?code=...), isi otomatis input kode
+    const params = new URLSearchParams(window.location.search);
+    const codeFromUrl = params.get("code");
+    if (codeFromUrl) {
+      document.getElementById("code-input").value = codeFromUrl.trim().toUpperCase();
+    }
+  </script>
+</body>
+</html>
