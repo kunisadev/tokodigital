@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi TOEFL ITP — Toko Digital</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --navy: #0c2d48;
+      --navy-2: #14456f;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --shadow: 0 8px 24px rgba(12, 45, 72, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Top Bar ala Official Score Report */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 4px solid #d97706;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .pill-paket {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 { color: var(--navy); }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-bottom: 10px; }
+
+    .muted { color: var(--muted); font-size: 13.5px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--navy); color: #ffffff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-gold { background: #d97706; color: #ffffff; }
+    .btn-gold:hover { background: #b45309; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .err {
+      color: var(--bad);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    /* Exam Header */
+    .exam-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .timer-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--gold-bg);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-no {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .q-cat {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .q-prompt {
+      font-size: 15px;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .media-box {
+      margin: 12px 0;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+    }
+
+    .media-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    .opt-item:hover { background: var(--surface-alt); }
+    .opt-item input { width: auto; margin-top: 3px; }
+
+    /* Official Score Report Styling */
+    .report-header {
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .total-score-box {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 170px;
+    }
+
+    .total-score-num {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fde68a;
+    }
+
+    .score-table-wrap { overflow-x: auto; margin: 16px 0; }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.score-table th,
+    table.score-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    table.score-table th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .badge-bad {
+      background: var(--bad-bg);
+      color: var(--bad);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+    }
+
+    .pembahasan {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: #1e293b;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-title">TOEFL ITP&reg; Institutional Testing Program — Simulasi</div>
+        <div class="brand-sub">Toko Digital &bull; Listening &bull; Structure &amp; Written Expression &bull; Reading</div>
+      </div>
+      <div class="pill-paket" id="header-paket-label">Paket: paket1</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Gerbang Kode Akses -->
+    <section class="card" id="gate-card">
+      <h1>Akses Simulasi TOEFL ITP</h1>
+      <p class="muted">Masukkan nama peserta, pilih paket soal, dan masukkan kode akses sekali pakai Anda. Jika ingin membuat paket baru, cukup tambahkan sheet baru (misalnya <code>paket2</code>) di Google Sheets.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="participant-name">Nama Peserta</label>
+          <input type="text" id="participant-name" placeholder="Contoh: Siti Rahmawati" />
+        </div>
+        <div>
+          <label for="paket-select">Paket Soal</label>
+          <select id="paket-select">
+            <option value="paket1">paket1</option>
+            <option value="paket2">paket2</option>
+            <option value="paket3">paket3</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label for="access-code-input">Kode Akses</label>
+        <input type="text" id="access-code-input" placeholder="Contoh: TFL-8X92AB" />
+      </div>
+
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btn-start-exam" class="btn btn-primary">Verifikasi &amp; Mulai Simulasi</button>
+      </div>
+
+      <div id="gate-msg" class="err"></div>
+    </section>
+
+    <!-- Area Pengerjaan Soal -->
+    <section class="card" id="exam-card" style="display: none;">
+      <div class="exam-bar">
+        <div>
+          <strong id="exam-info-title">Paket 1</strong>
+          <div class="muted" id="exam-peserta-info">Peserta: -</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div class="timer-box" id="timer-display">115:00</div>
+          <button type="button" id="btn-finish-exam" class="btn btn-gold">Selesai &amp; Lihat Skor</button>
+        </div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div style="margin-top: 18px; text-align: right;">
+        <button type="button" id="btn-finish-bottom" class="btn btn-gold">Kumpulkan Jawaban &amp; Cetak Score Report</button>
+      </div>
+    </section>
+
+    <!-- Halaman Hasil / Score Report ala TOEFL -->
+    <section class="card" id="result-card" style="display: none;">
+      <div class="report-header">
+        <div>
+          <div class="muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px;">Unofficial Score Report &bull; Simulasi TOEFL ITP</div>
+          <h2 id="report-name" style="margin-top:4px;">Nama Peserta</h2>
+          <div class="muted" id="report-meta">Paket: paket1 &bull; Tanggal Tes: -</div>
+        </div>
+        <div class="total-score-box">
+          <div style="font-size:11px; letter-spacing:0.8px; opacity:0.85;">TOTAL SCORE</div>
+          <div class="total-score-num" id="report-total-score">310</div>
+          <div style="font-size:11px; opacity:0.85;">Range: 310 – 677</div>
+        </div>
+      </div>
+
+      <div class="score-table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>Raw Correct</th>
+              <th>Scaled Score</th>
+              <th>CEFR / Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="score-breakdown-body"></tbody>
+        </table>
+      </div>
+
+      <div id="cefr-summary" class="muted" style="margin-bottom: 16px;"></div>
+
+      <h3 style="margin-bottom: 10px;">Pembahasan &amp; Evaluasi Butir Soal</h3>
+      <div id="review-container"></div>
+    </section>
+  </main>
+
+  <script>
+    // URL Google Apps Script (samakan dengan deployment Anda)
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwrQmj1RLbqm4QrkTzTaJdYPpVKy_kV6_cs-GmEv_GE2zNHxgLwnOgS78rgArW-gsHzpg/exec";
+
+    // Basis CSV Google Sheets publik Anda
+    const BASE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfRY9o_acszbVBpl4HGkONVVZ86ZoxLrTyzFofQJZCW5ohLXm-tRmjpT26Ok6cmlR761bs8qaESDu/pub?output=csv";
+
+    // Pemetaan opsional jika ingin mengaitkan nama paket (paket1, paket2, ...) ke gid sheet tertentu
+    const PAKET_GID_MAP = {
+      // "paket1": "0",
+      // "paket2": "123456789"
+    };
+
+    // Contoh soal cadangan berbasis arsip tipe soal TOEFL ITP bila sheet paket belum dapat diakses
+    const SAMPLE_TOEFL_QUESTIONS = [
+      {
+        no: "1",
+        kategori: "Listening",
+        pertanyaan: "Audio conversation between two students about a campus library reserve policy. What does the man imply about the book?",
+        opsi: [
+          "A. It can be checked out for two weeks.",
+          "B. It must be read inside the library.",
+          "C. Another copy is available in the bookstore.",
+          "D. The professor returned it yesterday."
+        ],
+        kunci: "B",
+        pembahasan: "Kata kunci 'on reserve' dalam konteks perpustakaan kampus biasanya menandakan materi hanya boleh dibaca di ruang baca atau dipinjam dalam waktu sangat singkat.",
+        svg_gambar: "",
+        link_audio: ""
+      },
+      {
+        no: "2",
+        kategori: "Structure",
+        pertanyaan: "_______ by heavy rainfall in the upper watershed, the reservoir reached capacity ahead of schedule.",
+        opsi: [
+          "A. Following",
+          "B. Followed",
+          "C. Having followed",
+          "D. To follow"
+        ],
+        kunci: "B",
+        pembahasan: "Kalimat utama subjeknya 'the reservoir' (waduk). Waduk 'diikuti/disertai' oleh curah hujan lebat, sehingga bentuk past participle pasif 'Followed' tepat digunakan pada klausa participial di awal kalimat.",
+        svg_gambar: "",
+        link_audio: ""
+      },
+      {
+        no: "3",
+        kategori: "Written Expression",
+        pertanyaan: "Identify the underlined/erroneous part: Each (A) of the research assistants were (B) assigned a specific (C) dataset before the deadline (D).",
+        opsi: [
+          "A. Each",
+          "B. were",
+          "C. specific",
+          "D. deadline"
+        ],
+        kunci: "B",
+        pembahasan: "Frasa subjek diawali 'Each of + plural noun' selalu berpasangan dengan kata kerja tunggal ('was'), bukan 'were'.",
+        svg_gambar: "",
+        link_audio: ""
+      },
+      {
+        no: "4",
+        kategori: "Reading",
+        pertanyaan: "In botanical taxonomy, deciduous trees shed their leaves seasonally to conserve moisture during drier or colder months. The word 'conserve' in the passage is closest in meaning to:",
+        opsi: [
+          "A. preserve",
+          "B. scatter",
+          "C. replace",
+          "D. measure"
+        ],
+        kunci: "A",
+        pembahasan: "Dalam konteks mempertahankan kelembapan saat musim kering/dingin, 'conserve' bersinonim dengan 'preserve' (menjaga/menghemat).",
+        svg_gambar: "",
+        link_audio: ""
+      }
+    ];
+
+    let activeQuestions = [];
+    let userAnswers = {};
+    let timerInterval = null;
+    let remainingSeconds = 115 * 60; // Standar durasi TOEFL ITP Level 1 (115 menit)
+    let currentPaket = "paket1";
+    let currentParticipant = "";
+    let currentCode = "";
+
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get(name) || "").trim();
+    }
+
+    function buildPaketCsvUrl(paketName) {
+      const cleanPaket = (paketName || "paket1").trim();
+      if (PAKET_GID_MAP[cleanPaket]) {
+        return `${BASE_CSV_URL}&gid=${encodeURIComponent(PAKET_GID_MAP[cleanPaket])}`;
+      }
+      // Menggunakan parameter sheet agar sheet baru bernama paket1, paket2, dst. mudah diarahkan
+      return `${BASE_CSV_URL}&sheet=${encodeURIComponent(cleanPaket)}`;
+    }
+
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(field.trim());
+          field = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(field.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseOptions(rawOpsi) {
+      if (!rawOpsi) return [];
+      // Mendukung pemisah pipa '|', titik koma ';', atau baris baru
+      const parts = rawOpsi.includes("|")
+        ? rawOpsi.split("|")
+        : rawOpsi.includes("\n")
+          ? rawOpsi.split(/\r?\n/)
+          : rawOpsi.split(";");
+
+      return parts
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map((text, idx) => {
+          const match = text.match(/^([A-D])[\.\)\:\-\s]+(.*)$/i);
+          const letter = match ? match[1].toUpperCase() : String.fromCharCode(65 + idx);
+          const cleanText = match ? match[2].trim() : text;
+          return { letter, label: `${letter}. ${cleanText}` };
+        });
+    }
+
+    function normalizeSection(rawKat) {
+      const k = (rawKat || "").toLowerCase();
+      if (k.includes("listen")) return "Listening";
+      if (k.includes("struct") || k.includes("written") || k.includes("grammar")) return "Structure";
+      return "Reading";
+    }
+
+    function mapRowsToQuestions(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, "_"));
+
+      const idxNo = headers.indexOf("no");
+      const idxKat = headers.indexOf("kategori");
+      const idxPertanyaan = headers.indexOf("pertanyaan");
+      const idxOpsi = headers.indexOf("opsi");
+      const idxKunci = headers.indexOf("kunci");
+      const idxPembahasan = headers.indexOf("pembahasan");
+      const idxSvg = headers.indexOf("svg_gambar");
+      const idxAudio = headers.indexOf("link_audio");
+
+      const list = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const pertanyaan = idxPertanyaan >= 0 ? (r[idxPertanyaan] || "") : "";
+        if (!pertanyaan) continue;
+
+        list.push({
+          no: (idxNo >= 0 && r[idxNo]) ? r[idxNo] : String(i),
+          kategori: (idxKat >= 0 && r[idxKat]) ? r[idxKat] : "Reading",
+          pertanyaan,
+          opsi: parseOptions(idxOpsi >= 0 ? (r[idxOpsi] || "") : ""),
+          kunci: (idxKunci >= 0 ? (r[idxKunci] || "") : "").trim().toUpperCase().charAt(0),
+          pembahasan: idxPembahasan >= 0 ? (r[idxPembahasan] || "") : "",
+          svg_gambar: idxSvg >= 0 ? (r[idxSvg] || "") : "",
+          link_audio: idxAudio >= 0 ? (r[idxAudio] || "") : ""
+        });
+      }
+      return list;
+    }
+
+    async function loadPaketQuestions(paketName) {
+      const url = buildPaketCsvUrl(paketName);
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Gagal mengambil CSV paket");
+        const csvText = await res.text();
+        const rows = parseCsvRows(csvText);
+        const mapped = mapRowsToQuestions(rows);
+        if (mapped.length > 0) return mapped;
+      } catch (_) {
+        // Fallback ke soal contoh jika sheet belum tersedia
+      }
+      return SAMPLE_TOEFL_QUESTIONS;
+    }
+
+    // Konversi jumlah benar (raw score) ke skala TOEFL ITP (proporsional 31-68 / 31-67)
+    function convertToScaledScore(correctCount, totalInSection, maxScaled) {
+      if (totalInSection <= 0) return 31;
+      const ratio = Math.max(0, Math.min(1, correctCount / totalInSection));
+      const scaled = Math.round(31 + ratio * (maxScaled - 31));
+      return Math.max(31, Math.min(maxScaled, scaled));
+    }
+
+    function getCefrEstimate(totalScore) {
+      if (totalScore >= 627) return "C1 (Effective Operational Proficiency)";
+      if (totalScore >= 543) return "B2 (Vantage / Upper Intermediate)";
+      if (totalScore >= 460) return "B1 (Threshold / Intermediate)";
+      return "A2 (Waystage / Elementary)";
+    }
+
+    async function verifyAccessCode(code, paket) {
+      if (!code) return { valid: false, message: "Silakan masukkan kode akses terlebih dahulu." };
+      try {
+        const url = `${GAS_URL}?action=verify_and_consume&code=${encodeURIComponent(code)}&paket=${encodeURIComponent(paket)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (typeof data.valid === "boolean") {
+          return data;
+        }
+        return { valid: true };
+      } catch (_) {
+        return { valid: false, message: "Gagal memverifikasi kode akses ke server." };
+      }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const timerEl = document.getElementById("timer-display");
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          clearInterval(timerInterval);
+          submitExam();
+          return;
+        }
+        const mins = Math.floor(remainingSeconds / 60);
+        const secs = remainingSeconds % 60;
+        timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }, 1000);
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = activeQuestions.map((q, idx) => {
+        const audioHtml = q.link_audio
+          ? `<div class="media-box"><div class="muted" style="margin-bottom:6px;font-weight:700;">Audio Listening:</div><audio controls preload="none" src="${q.link_audio}" style="width:100%;"></audio></div>`
+          : "";
+
+        const svgHtml = q.svg_gambar
+          ? `<div class="media-box">${q.svg_gambar}</div>`
+          : "";
+
+        const optsHtml = q.opsi.map(opt => {
+          const checked = userAnswers[idx] === opt.letter ? "checked" : "";
+          return `
+            <label class="opt-item">
+              <input type="radio" name="q_${idx}" value="${opt.letter}" ${checked} onchange="selectAnswer(${idx}, '${opt.letter}')" />
+              <span>${opt.label}</span>
+            </label>
+          `;
+        }).join("");
+
+        return `
+          <article class="q-card">
+            <div class="q-meta">
+              <span class="q-no">Question ${q.no}</span>
+              <span class="q-cat">${q.kategori}</span>
+            </div>
+            <div class="q-prompt">${q.pertanyaan}</div>
+            ${audioHtml}
+            ${svgHtml}
+            <div class="opts">${optsHtml}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.selectAnswer = function(idx, letter) {
+      userAnswers[idx] = letter;
+    };
+
+    function submitExam() {
+      clearInterval(timerInterval);
+
+      const stats = {
+        Listening: { total: 0, correct: 0, maxScaled: 68 },
+        Structure: { total: 0, correct: 0, maxScaled: 68 },
+        Reading: { total: 0, correct: 0, maxScaled: 67 }
+      };
+
+      const reviewHtml = activeQuestions.map((q, idx) => {
+        const sec = normalizeSection(q.kategori);
+        stats[sec].total++;
+        const chosen = userAnswers[idx] || "-";
+        const isCorrect = q.kunci && chosen === q.kunci;
+        if (isCorrect) stats[sec].correct++;
+
+        return `
+          <div class="review-item">
+            <div class="q-meta">
+              <span class="q-no">No. ${q.no} &bull; ${q.kategori}</span>
+              <span class="${isCorrect ? "badge-ok" : "badge-bad"}">${isCorrect ? "CORRECT" : "INCORRECT"}</span>
+            </div>
+            <div style="font-size:14px; margin-bottom:6px;">${q.pertanyaan}</div>
+            <div style="font-size:13px;">
+              <strong>Jawaban Anda:</strong> ${chosen} &nbsp;|&nbsp;
+              <strong>Kunci Jawaban:</strong> ${q.kunci || "-"}
+            </div>
+            ${q.pembahasan ? `<div class="pembahasan"><strong>Pembahasan:</strong> ${q.pembahasan}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const listeningScaled = convertToScaledScore(stats.Listening.correct, stats.Listening.total, 68);
+      const structureScaled = convertToScaledScore(stats.Structure.correct, stats.Structure.total, 68);
+      const readingScaled = convertToScaledScore(stats.Reading.correct, stats.Reading.total, 67);
+
+      const rawTotalScaled = ((listeningScaled + structureScaled + readingScaled) * 10) / 3;
+      const totalScore = Math.max(310, Math.min(677, Math.round(rawTotalScaled)));
+
+      document.getElementById("report-name").textContent = currentParticipant || "Peserta Simulasi";
+      document.getElementById("report-meta").textContent = `Paket: ${currentPaket} • Kode: ${currentCode || "-"} • ${new Date().toLocaleDateString("id-ID")}`;
+      document.getElementById("report-total-score").textContent = String(totalScore);
+
+      document.getElementById("score-breakdown-body").innerHTML = `
+        <tr>
+          <td><strong>Section 1: Listening Comprehension</strong></td>
+          <td>${stats.Listening.correct} / ${stats.Listening.total}</td>
+          <td><strong>${listeningScaled}</strong> (31–68)</td>
+          <td>Section Score</td>
+        </tr>
+        <tr>
+          <td><strong>Section 2: Structure &amp; Written Expression</strong></td>
+          <td>${stats.Structure.correct} / ${stats.Structure.total}</td>
+          <td><strong>${structureScaled}</strong> (31–68)</td>
+          <td>Section Score</td>
+        </tr>
+        <tr>
+          <td><strong>Section 3: Reading Comprehension</strong></td>
+          <td>${stats.Reading.correct} / ${stats.Reading.total}</td>
+          <td><strong>${readingScaled}</strong> (31–67)</td>
+          <td>Section Score</td>
+        </tr>
+      `;
+
+      document.getElementById("cefr-summary").innerHTML =
+        `<strong>Estimasi Level CEFR:</strong> ${getCefrEstimate(totalScore)} &bull; <em>Catatan: Skor konversi dihitung dari proporsi jawaban benar per bagian pada paket aktif dan disesuaikan ke skala resmi TOEFL ITP (310–677).</em>`;
+
+      document.getElementById("review-container").innerHTML = reviewHtml;
+
+      document.getElementById("exam-card").style.display = "none";
+      document.getElementById("result-card").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Prefill parameter URL bila dibuka dari halaman sukses
+    const urlCode = getQueryParam("code");
+    const urlPaket = getQueryParam("paket");
+    if (urlCode) document.getElementById("access-code-input").value = urlCode;
+    if (urlPaket) {
+      const sel = document.getElementById("paket-select");
+      if (![...sel.options].some(o => o.value === urlPaket)) {
+        const opt = document.createElement("option");
+        opt.value = urlPaket;
+        opt.textContent = urlPaket;
+        sel.appendChild(opt);
+      }
+      sel.value = urlPaket;
+      document.getElementById("header-paket-label").textContent = `Paket: ${urlPaket}`;
+    }
+
+    document.getElementById("paket-select").addEventListener("change", e => {
+      document.getElementById("header-paket-label").textContent = `Paket: ${e.target.value}`;
+    });
+
+    document.getElementById("btn-start-exam").addEventListener("click", async () => {
+      const msgEl = document.getElementById("gate-msg");
+      const nameVal = document.getElementById("participant-name").value.trim();
+      const paketVal = document.getElementById("paket-select").value.trim() || "paket1";
+      const codeVal = document.getElementById("access-code-input").value.trim().toUpperCase();
+
+      msgEl.style.color = "#b91c1c";
+      msgEl.textContent = "";
+
+      if (!codeVal) {
+        msgEl.textContent = "Masukkan kode akses terlebih dahulu.";
+        return;
+      }
+
+      const btn = document.getElementById("btn-start-exam");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      const check = await verifyAccessCode(codeVal, paketVal);
+      if (!check.valid) {
+        btn.disabled = false;
+        btn.textContent = "Verifikasi & Mulai Simulasi";
+        msgEl.textContent = check.message || "Kode akses tidak valid atau sudah terpakai.";
+        return;
+      }
+
+      currentParticipant = nameVal || "Peserta Simulasi";
+      currentPaket = paketVal;
+      currentCode = codeVal;
+      userAnswers = {};
+      remainingSeconds = 115 * 60;
+
+      activeQuestions = await loadPaketQuestions(currentPaket);
+      renderQuestions();
+
+      document.getElementById("exam-info-title").textContent = `Simulasi TOEFL ITP — ${currentPaket}`;
+      document.getElementById("exam-peserta-info").textContent = `Peserta: ${currentParticipant} • Total Soal: ${activeQuestions.length}`;
+
+      document.getElementById("gate-card").style.display = "none";
+      document.getElementById("result-card").style.display = "none";
+      document.getElementById("exam-card").style.display = "block";
+
+      startTimer();
+      btn.disabled = false;
+      btn.textContent = "Verifikasi & Mulai Simulasi";
+    });
+
+    document.getElementById("btn-finish-exam").addEventListener("click", submitExam);
+    document.getElementById("btn-finish-bottom").addEventListener("click", submitExam);
+  </script>
+</body>
+</html>
