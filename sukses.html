@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ambil Kode Akses — Panduan Rajut</title>
+  <title>Ambil Kode Akses — Toko Digital</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 20px; }
     .box { max-width: 480px; margin: 32px auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(15,23,42,.06); }
@@ -13,14 +13,20 @@
     .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: #186049; color: #fff; }
     .btn:hover { background: #104534; }
     .token-card { display: none; margin-top: 18px; padding: 16px; border-radius: 10px; background: #f0fdf4; border: 1px solid #86efac; }
-    .token-code { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; color: #14532d; letter-spacing: 1px; margin: 8px 0 14px; }
+    .token-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 14px; }
+    .token-code { font-family: ui-monospace, monospace; font-size: 21px; font-weight: 800; color: #14532d; letter-spacing: 1px; word-break: break-all; }
+    .btn-copy { padding: 7px 11px; border: 1px solid #86efac; background: #fff; color: #14532d; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .btn-copy:hover { background: #dcfce7; }
+    .action-links { display: flex; flex-direction: column; gap: 8px; }
     .btn-go { display: block; text-align: center; text-decoration: none; background: #d98327; color: #fff; padding: 11px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+    .btn-go:hover { background: #b86b1b; }
+    .sub-link { display: block; text-align: center; font-size: 12.5px; font-weight: 600; color: #186049; text-decoration: underline; margin-top: 2px; }
     .err { color: #b91c1c; font-size: 13px; font-weight: 600; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h1>Pembayaran Berhasil — Ambil Kode Akses</h1>
+    <h1>Ambil Kode Akses</h1>
     <p>Masukkan alamat email yang Anda gunakan saat checkout di Mayar untuk mengambil kode akses sekali pakai.</p>
 
     <input type="email" id="buyer-email" placeholder="contoh: pembeli@email.com" required />
@@ -29,15 +35,22 @@
 
     <div id="token-card" class="token-card">
       <div style="font-size: 12px; font-weight: 700; color: #166534;">KODE AKSES SEKALI PAKAI ANDA:</div>
-      <div id="token-display" class="token-code">-</div>
-      <a id="btn-go-projects" href="#" class="btn-go">Buka Daftar Project Rajut &rarr;</a>
+      <div class="token-row">
+        <div id="token-display" class="token-code">-</div>
+        <button type="button" id="btn-copy-token" class="btn-copy">Salin Kode</button>
+      </div>
+      <div class="action-links">
+        <a id="btn-go-projects" href="#" class="btn-go">Masukkan Kode &amp; Akses Produk &rarr;</a>
+        <a id="link-manual-input" href="#" class="sub-link">Buka halaman input kode manual</a>
+      </div>
     </div>
   </div>
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyW1jbyBOGPJ0cG8aGEtLhE3UfK1L4Llp5RQPe--iAvCjxJ8qaCKoNxCjOPLmlIYjdz/exec";
-    // Ganti dengan URL halaman daftar project rajut Anda di GitHub Pages
     const PROJECTS_PAGE_URL = "https://kunisadev.github.io/tokodigital/produk.html";
+
+    let currentToken = "";
 
     document.getElementById("btn-get-code").addEventListener("click", async () => {
       const email = document.getElementById("buyer-email").value.trim().toLowerCase();
@@ -45,6 +58,7 @@
       const cardEl = document.getElementById("token-card");
       msgEl.textContent = "";
       cardEl.style.display = "none";
+      currentToken = "";
 
       if (!email) {
         msgEl.textContent = "Silakan isi alamat email terlebih dahulu.";
@@ -58,9 +72,12 @@
         const res = await fetch(`${GAS_URL}?action=get_code_by_email&email=${encodeURIComponent(email)}`);
         const data = await res.json();
         if (data.found && data.token) {
+          currentToken = String(data.token).trim();
           msgEl.textContent = "";
-          document.getElementById("token-display").textContent = data.token;
-          document.getElementById("btn-go-projects").href = `${PROJECTS_PAGE_URL}?code=${encodeURIComponent(data.token)}`;
+          document.getElementById("token-display").textContent = currentToken;
+          document.getElementById("btn-copy-token").textContent = "Salin Kode";
+          document.getElementById("btn-go-projects").href = `${PROJECTS_PAGE_URL}?code=${encodeURIComponent(currentToken)}`;
+          document.getElementById("link-manual-input").href = PROJECTS_PAGE_URL;
           cardEl.style.display = "block";
         } else {
           msgEl.style.color = "#b91c1c";
@@ -69,6 +86,17 @@
       } catch (e) {
         msgEl.style.color = "#b91c1c";
         msgEl.textContent = "Gagal terhubung ke server.";
+      }
+    });
+
+    document.getElementById("btn-copy-token").addEventListener("click", async () => {
+      if (!currentToken) return;
+      const btn = document.getElementById("btn-copy-token");
+      try {
+        await navigator.clipboard.writeText(currentToken);
+        btn.textContent = "Tersalin";
+      } catch {
+        btn.textContent = currentToken;
       }
     });
   </script>
