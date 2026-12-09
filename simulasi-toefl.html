@@ -596,16 +596,27 @@
 
     function mapRowsToQuestions(rows) {
       if (!rows || rows.length < 2) return [];
-      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, "_"));
+      const headers = rows[0].map(h => h.toLowerCase().trim().replace(/\s+/g, "_"));
 
       const idxNo = headers.indexOf("no");
       const idxKat = headers.indexOf("kategori");
       const idxPertanyaan = headers.indexOf("pertanyaan");
-      const idxOpsi = headers.indexOf("opsi");
       const idxKunci = headers.indexOf("kunci");
       const idxPembahasan = headers.indexOf("pembahasan");
       const idxSvg = headers.indexOf("svg_gambar");
       const idxAudio = headers.indexOf("link_audio");
+
+      // Deteksi semua kolom opsi_a, opsi_b, opsi_c, opsi_d, opsi_e, dst.
+      const optionCols = headers
+        .map((h, idx) => {
+          const match = h.match(/^opsi_([a-z0-9]+)$/i);
+          if (!match) return null;
+          return {
+            colIdx: idx,
+            letter: match[1].toUpperCase()
+          };
+        })
+        .filter(Boolean);
 
       const list = [];
       for (let i = 1; i < rows.length; i++) {
@@ -613,11 +624,24 @@
         const pertanyaan = idxPertanyaan >= 0 ? (r[idxPertanyaan] || "") : "";
         if (!pertanyaan) continue;
 
+        const opsi = optionCols
+          .map(col => {
+            const rawVal = (r[col.colIdx] || "").trim();
+            if (!rawVal) return null;
+            // Hindari huruf ganda jika di cell sudah tertulis "A. ..." atau "A) ..."
+            const stripped = rawVal.replace(new RegExp(`^${col.letter}[\\.\\)\\:\\-\\s]+`, "i"), "").trim();
+            return {
+              letter: col.letter,
+              label: `${col.letter}. ${stripped || rawVal}`
+            };
+          })
+          .filter(Boolean);
+
         list.push({
           no: (idxNo >= 0 && r[idxNo]) ? r[idxNo] : String(i),
           kategori: (idxKat >= 0 && r[idxKat]) ? r[idxKat] : "Reading",
           pertanyaan,
-          opsi: parseOptions(idxOpsi >= 0 ? (r[idxOpsi] || "") : ""),
+          opsi,
           kunci: (idxKunci >= 0 ? (r[idxKunci] || "") : "").trim().toUpperCase().charAt(0),
           pembahasan: idxPembahasan >= 0 ? (r[idxPembahasan] || "") : "",
           svg_gambar: idxSvg >= 0 ? (r[idxSvg] || "") : "",
