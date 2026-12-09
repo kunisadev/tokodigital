@@ -680,19 +680,27 @@
       if (totalScore >= 460) return "B1 (Threshold / Intermediate)";
       return "A2 (Waystage / Elementary)";
     }
-
     async function verifyAccessCode(code, paket) {
       if (!code) return { valid: false, message: "Silakan masukkan kode akses terlebih dahulu." };
       try {
         const url = `${GAS_URL}?action=verify_and_consume&code=${encodeURIComponent(code)}&paket=${encodeURIComponent(paket)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          return { valid: false, message: `Server merespons dengan status HTTP ${res.status}.` };
+        }
         const data = await res.json();
+        if (data && data.error) {
+          return { valid: false, message: `Error Apps Script: ${data.error}` };
+        }
         if (typeof data.valid === "boolean") {
           return data;
         }
-        return { valid: true };
-      } catch (_) {
-        return { valid: false, message: "Gagal memverifikasi kode akses ke server." };
+        return { valid: false, message: "Format respons dari server tidak sesuai." };
+      } catch (err) {
+        return {
+          valid: false,
+          message: `Gagal memverifikasi kode akses ke server (${err.message || "cek akses Web App / URL /exec"}).`
+        };
       }
     }
 
