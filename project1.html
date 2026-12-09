@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project R01</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#3E5C46',
+            moss: '#6D8B63',
+            olive: '#A3B18A',
+            earthBg: '#F5F0E6',
+            terracotta: '#C48B5A',
+            cardSurface: '#FFFDF9',
+            sandSoft: '#ECE5D8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F5F0E6;
+      color: #3E5C46;
+      font-family: 'Inter', sans-serif;
+    }
+    .earth-grid {
+      background-color: #FFFDF9;
+      background-image:
+        linear-gradient(to right, rgba(163, 177, 138, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(196, 139, 90, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes pulseFire {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .fire-badge-active {
+      animation: pulseFire 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-olive/40 selection:text-forest">
+
+  <!-- Header Simpel & Ikut Ter-Scroll -->
+  <header class="bg-cardSurface border-b border-olive/40">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl" aria-hidden="true">🧶</span>
+        <h1 class="text-2xl font-extrabold text-forest tracking-tight">Project R01</h1>
+      </div>
+      <span class="text-xs font-semibold text-moss bg-earthBg border border-olive/40 px-3 py-1.5 rounded-full">
+        🌿 Coaster Rajut Bundar
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Progress Bar Cantik + Indikator Api (🔥) Mulai Tahap 3 -->
+    <section aria-label="Progres Rajutan" class="bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base" aria-hidden="true">📈</span>
+          <span class="text-sm font-bold text-forest">Progres Rajutan</span>
+          <span id="progress-count" class="text-xs font-bold text-terracotta bg-earthBg border border-terracotta/30 px-2.5 py-0.5 rounded-full">
+            0 / 6 (0%)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Badge Fire muncul mulai >= 3 tahap selesai -->
+          <span id="fire-badge" class="hidden items-center gap-1 text-xs font-bold text-terracotta bg-terracotta/15 border border-terracotta/40 px-3 py-1 rounded-full fire-badge-active">
+            <span id="fire-icons">🔥</span>
+            <span id="fire-label">Warm Streak!</span>
+          </span>
+          <button id="reset-btn" type="button" class="text-xs font-semibold text-moss hover:text-forest bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1 rounded-full transition cursor-pointer">
+            🔄 Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Batang Progres Visual -->
+      <div class="w-full h-3.5 bg-earthBg border border-olive/35 rounded-full overflow-hidden p-0.5">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-moss to-forest rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <p id="progress-note" class="text-xs text-moss mt-2">
+        🌱 Centang tiap tahap saat selesai — capai 3 tahap untuk menyalakan api 🔥!
+      </p>
+    </section>
+
+    <!-- 6 Tahapan Singkat + Ilustrasi SVG Teknis -->
+    <div class="space-y-4">
+
+      <!-- Tahap 1 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>🧺</span>
+            <span>1. Siapkan Alat &amp; Benang</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="1" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi gulungan benang, hakpen, dan jarum tumpul">
+              <circle cx="62" cy="62" r="32" fill="#A3B18A" fill-opacity="0.35" stroke="#3E5C46" stroke-width="2" />
+              <path d="M 38 46 Q 62 34 86 46 M 34 64 Q 62 52 90 64 M 40 82 Q 62 72 84 82" fill="none" stroke="#3E5C46" stroke-width="1.5" />
+              <path d="M 94 62 Q 112 72 118 92" fill="none" stroke="#C48B5A" stroke-width="2.2" />
+              <!-- Hakpen -->
+              <line x1="138" y1="36" x2="206" y2="88" stroke="#6D8B63" stroke-width="4" stroke-linecap="round" />
+              <path d="M 206 88 Q 214 94 208 100 Q 202 103 198 96" fill="none" stroke="#3E5C46" stroke-width="2" />
+              <text x="172" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#3E5C46">Hook 3.5–4 mm</text>
+              <text x="62" y="108" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6D8B63">Katun 4-ply</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Gunakan benang katun rajut yang rapi dan <em>hook</em> 3.5–4 mm, siapkan gunting serta jarum tumpul (<em>tapestry needle</em>).
+          </p>
+        </div>
+      </article>
+
+      <!-- Tahap 2 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>🌀</span>
+            <span>2. Magic Ring &amp; Putaran 1</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="2" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi magic ring dengan 6 single crochet">
+              <circle cx="72" cy="62" r="32" fill="none" stroke="#3E5C46" stroke-width="2" stroke-dasharray="5,3" />
+              <circle cx="72" cy="30" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <circle cx="100" cy="46" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <circle cx="100" cy="78" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <circle cx="72" cy="94" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <circle cx="44" cy="78" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <circle cx="44" cy="46" r="4.5" fill="#C48B5A" stroke="#3E5C46" stroke-width="1.4" />
+              <text x="168" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3E5C46">Ch 1 + 6 SC</text>
+              <text x="168" y="66" text-anchor="middle" font-size="8.5" fill="#6D8B63">Tarik ekor hingga rapat</text>
+              <text x="168" y="82" text-anchor="middle" font-size="8.5" fill="#C48B5A">Sl st ke SC awal</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Buat <em>magic ring</em>, rajut ch 1 dan 6 <em>single crochet</em> (SC) ke dalam ring, tarik benang ekor hingga menutup tengahnya, lalu tutup dengan <em>slip stitch</em> (sl st).
+          </p>
+        </div>
+      </article>
+
+      <!-- Tahap 3 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>➕</span>
+            <span>3. Penambahan Tusukan (Increase)</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="3" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi penambahan 6 tusuk tiap putaran">
+              <circle cx="68" cy="62" r="13" fill="#A3B18A" fill-opacity="0.35" stroke="#3E5C46" stroke-width="1.5" />
+              <circle cx="68" cy="62" r="25" fill="none" stroke="#6D8B63" stroke-width="1.8" stroke-dasharray="4,2" />
+              <circle cx="68" cy="62" r="38" fill="none" stroke="#C48B5A" stroke-width="2" />
+              <text x="158" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3E5C46">P2: 2 SC tiap tusuk (12)</text>
+              <text x="158" y="56" text-anchor="middle" font-size="8.5" fill="#6D8B63">P3: (1 SC, INC) × 6 (18)</text>
+              <text x="158" y="74" text-anchor="middle" font-size="8.5" fill="#3E5C46">P4: (2 SC, INC) × 6 (24)</text>
+              <text x="158" y="92" text-anchor="middle" font-size="8" font-weight="600" fill="#C48B5A">+6 tusuk tiap putaran</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Tambah 6 tusuk tiap putaran: P2 isi 2 SC di tiap tusuk (12 SC), P3 selang-seling (1 SC, 2 SC di 1 tusuk) ×6 (18 SC), dan lanjutkan pola penambahan hingga lebar alas sesuai keinginan.
+          </p>
+        </div>
+      </article>
+
+      <!-- Tahap 4 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>📏</span>
+            <span>4. Cek Kerataan &amp; Diameter</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="4" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi pengukuran diameter alas datar">
+              <circle cx="72" cy="62" r="36" fill="#A3B18A" fill-opacity="0.25" stroke="#3E5C46" stroke-width="2" />
+              <line x1="36" y1="62" x2="108" y2="62" stroke="#C48B5A" stroke-width="1.8" stroke-dasharray="3,2" />
+              <text x="166" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#3E5C46">Diameter ±10–11 cm</text>
+              <text x="166" y="68" text-anchor="middle" font-size="8.5" fill="#6D8B63">Datar tanpa gelombang</text>
+              <text x="166" y="84" text-anchor="middle" font-size="8" fill="#C48B5A">atau melengkung mangkuk</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Letakkan rajutan di meja datar dan ukur diameternya (±10–11 cm untuk ukuran standar); sesuaikan ketegangan benang jika tepi bergelombang atau melengkung.
+          </p>
+        </div>
+      </article>
+
+      <!-- Tahap 5 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>🐚</span>
+            <span>5. Tepi Kerang (Scallop Edge)</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="5" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi lengkungan tepi scallop">
+              <path d="M 22 84 Q 42 42 62 84 Q 82 42 102 84 Q 122 42 142 84" fill="none" stroke="#3E5C46" stroke-width="2.4" />
+              <circle cx="22" cy="84" r="3.5" fill="#C48B5A" />
+              <circle cx="62" cy="84" r="3.5" fill="#C48B5A" />
+              <circle cx="102" cy="84" r="3.5" fill="#C48B5A" />
+              <circle cx="142" cy="84" r="3.5" fill="#C48B5A" />
+              <text x="188" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3E5C46">Skip 1 tusuk</text>
+              <text x="188" y="64" text-anchor="middle" font-size="8.5" fill="#6D8B63">5 DC di 1 lubang</text>
+              <text x="188" y="80" text-anchor="middle" font-size="8.5" fill="#C48B5A">Skip 1, lalu sl st</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Lewati 1 tusuk, buat 5 <em>double crochet</em> (DC) di 1 lubang berikutnya, lewati 1 tusuk, lalu kaitkan dengan sl st dan ulangi keliling (atau cukup rajut 1 putaran SC untuk tepi polos).
+          </p>
+        </div>
+      </article>
+
+      <!-- Tahap 6 -->
+      <article class="step-card bg-cardSurface border border-olive/40 rounded-3xl p-4 sm:p-5 transition">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-olive/25">
+          <h2 class="text-base sm:text-lg font-bold text-forest flex items-center gap-2">
+            <span>✨</span>
+            <span>6. Selipkan Ujung Benang &amp; Finishing</span>
+          </h2>
+          <label class="inline-flex items-center gap-2 bg-earthBg hover:bg-sandSoft border border-olive/35 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 accent-forest rounded cursor-pointer" data-step="6" />
+            <span class="text-xs font-semibold text-forest">Selesai</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4 items-center">
+          <div class="md:col-span-5 earth-grid border border-olive/35 rounded-2xl p-3">
+            <svg viewBox="0 0 240 124" class="w-full h-auto" role="img" aria-label="Ilustrasi menyelipkan sisa benang di bagian belakang">
+              <circle cx="68" cy="62" r="34" fill="#A3B18A" fill-opacity="0.25" stroke="#3E5C46" stroke-width="2" />
+              <path d="M 68 62 L 88 50 L 76 38" fill="none" stroke="#C48B5A" stroke-width="2" stroke-dasharray="3,2" />
+              <line x1="126" y1="62" x2="188" y2="62" stroke="#3E5C46" stroke-width="2" />
+              <ellipse cx="123" cy="62" rx="5.5" ry="2.5" fill="none" stroke="#3E5C46" stroke-width="1.5" />
+              <text x="158" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3E5C46">Selipkan &amp; Gunting</text>
+              <text x="158" y="80" text-anchor="middle" font-size="8.5" fill="#6D8B63">Rapikan dengan tangan</text>
+            </svg>
+          </div>
+          <p class="md:col-span-7 text-sm text-forest/90 leading-relaxed">
+            Potong benang menyisakan ±10 cm, selipkan di bagian belakang tusukan menggunakan jarum tumpul ke dua arah, potong sisanya, lalu ratakan bentuk coaster.
+          </p>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Mengelola progres 6 tahap Project R01, batang progres visual,
+     * indikator api (🔥) mulai 3 tahap selesai, dan penyimpanan lokal.
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'project_r01_progress_v1';
+      const checks = document.querySelectorAll('.step-check');
+      const total = checks.length;
+
+      const progressBar = document.getElementById('progress-bar');
+      const progressCount = document.getElementById('progress-count');
+      const progressNote = document.getElementById('progress-note');
+      const fireBadge = document.getElementById('fire-badge');
+      const fireIcons = document.getElementById('fire-icons');
+      const fireLabel = document.getElementById('fire-label');
+      const resetBtn = document.getElementById('reset-btn');
+
+      function updateVisuals() {
+        const done = Array.from(checks).filter((cb) => cb.checked).length;
+        const pct = Math.round((done / total) * 100);
+
+        progressBar.style.width = `${pct}%`;
+        progressCount.textContent = `${done} / ${total} (${pct}%)`;
+
+        checks.forEach((cb) => {
+          const card = cb.closest('.step-card');
+          if (!card) return;
+          if (cb.checked) {
+            card.classList.add('ring-2', 'ring-moss/60', 'bg-earthBg/45');
+          } else {
+            card.classList.remove('ring-2', 'ring-moss/60', 'bg-earthBg/45');
+          }
+        });
+
+        // Indikator api muncul mulai >= 3 tahap selesai
+        if (done >= 3) {
+          fireBadge.classList.remove('hidden');
+          fireBadge.classList.add('inline-flex');
+
+          if (done === total) {
+            fireIcons.textContent = '🔥🔥🔥';
+            fireLabel.textContent = 'Mastered!';
+            progressNote.textContent = '🎉 Keren banget! Semua 6 tahap Project R01 sudah selesai!';
+          } else if (done >= 4) {
+            fireIcons.textContent = '🔥🔥';
+            fireLabel.textContent = 'Blazing!';
+            progressNote.textContent = '⚡ Api makin membara! Tinggal selangkah lagi menuju selesai.';
+          } else {
+            fireIcons.textContent = '🔥';
+            fireLabel.textContent = 'Warm Streak!';
+            progressNote.textContent = '🔥 Streak api aktif! Lanjutkan ke tahap berikutnya.';
+          }
+        } else {
+          fireBadge.classList.add('hidden');
+          fireBadge.classList.remove('inline-flex');
+          if (done === 0) {
+            progressNote.textContent = '🌱 Centang tiap tahap saat selesai — capai 3 tahap untuk menyalakan api 🔥!';
+          } else {
+            progressNote.textContent = `🌿 Bagus! Selesaikan ${3 - done} tahap lagi untuk menyalakan 🔥.`;
+          }
+        }
+      }
+
+      function saveState() {
+        try {
+          const state = {};
+          checks.forEach((cb) => {
+            state[cb.dataset.step] = cb.checked;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Gagal menyimpan progres Project R01:', err);
+        }
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        checks.forEach((cb) => {
+          cb.checked = Boolean(saved[cb.dataset.step]);
+        });
+      } catch (err) {
+        console.warn('Gagal memuat progres Project R01:', err);
+      }
+      updateVisuals();
+
+      checks.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          saveState();
+          updateVisuals();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        checks.forEach((cb) => {
+          cb.checked = false;
+        });
+        saveState();
+        updateVisuals();
+      });
+    });
+  </script>
+</body>
+</html>
