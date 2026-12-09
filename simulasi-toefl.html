@@ -656,28 +656,58 @@
         timerEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }, 1000);
     }
+    function normalizeAudioUrl(rawUrl) {
+      const url = (rawUrl || "").trim();
+      if (!url) return "";
+      const match = url.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (match && match[1]) {
+        return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+      }
+      return url;
+    }
+
+    function normalizeAudioUrl(rawUrl) {
+      const url = (rawUrl || "").trim();
+      if (!url) return "";
+      const match = url.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (match && match[1]) {
+        return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+      }
+      return url;
+    }
+    
+    function escapeAttr(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
     function renderQuestions() {
       const container = document.getElementById("questions-container");
       container.innerHTML = activeQuestions.map((q, idx) => {
-        const audioHtml = q.link_audio
-          ? `<div class="media-box"><div class="muted" style="margin-bottom:6px;font-weight:700;">Audio Listening:</div><audio controls preload="none" src="${q.link_audio}" style="width:100%;"></audio></div>`
+        const audioSrc = normalizeAudioUrl(q.link_audio);
+        const audioHtml = audioSrc
+          ? `<div class="media-box"><div class="muted" style="margin-bottom:6px;font-weight:700;">Audio Listening:</div><audio controls preload="none" src="${escapeAttr(audioSrc)}" style="width:100%;"></audio></div>`
           : "";
-
+    
         const svgHtml = q.svg_gambar
           ? `<div class="media-box">${q.svg_gambar}</div>`
           : "";
-
+    
         const optsHtml = (q.opsi || []).map(opt => {
           const checked = userAnswers[idx] === opt.letter ? "checked" : "";
+          const safeLetter = escapeAttr(opt.letter);
           return `
             <label class="opt-item">
-              <input type="radio" name="q_${idx}" value="${opt.letter}" ${checked} onchange="selectAnswer(${idx}, '${opt.letter}')" />
+              <input type="radio" name="q_${idx}" value="${safeLetter}" ${checked} onchange="selectAnswer(${idx}, '${safeLetter}')" />
               <span>${opt.label}</span>
             </label>
           `;
         }).join("");
-
+    
         return `
           <article class="q-card">
             <div class="q-meta">
@@ -692,7 +722,7 @@
         `;
       }).join("");
     }
-
+    
     window.selectAnswer = function(idx, letter) {
       userAnswers[idx] = letter;
     };
