@@ -352,13 +352,13 @@
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div class="timer-box" id="timer-display">115:00</div>
-          <button type="button" id="btn-finish-exam" class="btn btn-gold">Selesai &amp; Lihat Skor</button>
+          <button type="button" id="btn-finish-exam" class="btn btn-gold">Kirim Jawaban</button>
         </div>
       </div>
 
       <div id="questions-container"></div>
 
-      <div style="margin-top: 18px; text-align: right;">
+      <div style="margin-top: 18px; text-align: right;"> 
         <button type="button" id="btn-finish-bottom" class="btn btn-gold">Kumpulkan Jawaban &amp; Cetak Score Report</button>
       </div>
     </section>
@@ -727,8 +727,37 @@
       userAnswers[idx] = letter;
     };
 
-    function submitExam() {
+    async function saveResultToSheet(payload) {
+      if (!GAS_URL) return { ok: false, message: "GAS_URL belum diatur." };
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_result",
+            data: payload
+          })
+        });
+        return { ok: true, message: "Hasil tersimpan ke sheet Hasil_TOEFL." };
+      } catch (err) {
+        return { ok: false, message: `Gagal mengirim hasil ke sheet: ${err.message || "cek koneksi"}` };
+      }
+    }
+
+    async function submitExam() {
       clearInterval(timerInterval);
+
+      const finishBtns = [
+        document.getElementById("btn-finish-exam"),
+        document.getElementById("btn-finish-bottom")
+      ].filter(Boolean);
+
+      finishBtns.forEach((b) => {
+        b.disabled = true;
+        b.dataset.origText = b.textContent;
+        b.textContent = "Mengirim Jawaban...";
+      });
 
       const stats = {
         Listening: { total: 0, correct: 0, maxScaled: 68 },
@@ -764,8 +793,36 @@
       const readingScaled = convertToScaledScore(stats.Reading.correct, stats.Reading.total, 67);
 
       const totalScore = Math.max(310, Math.min(677, Math.round(((listeningScaled + structureScaled + readingScaled) * 10) / 3)));
+      const cefrLabel = getCefrEstimate(totalScore);
 
-      document.getElementById("report-name").textContent = currentParticipant || "Peserta Simulasi";
+      const payload = {
+        participant_name: currentParticipant || "Peserta Simulasi",
+        code: currentCode || "-",
+        paket: currentPaket,
+        sections: {
+          Listening: {
+            correct: stats.Listening.correct,
+            total: stats.Listening.total,
+            scaled: listeningScaled
+          },
+          Structure: {
+            correct: stats.Structure.correct,
+            total: stats.Structure.total,
+            scaled: structureScaled
+          },
+          Reading: {
+            correct: stats.Reading.correct,
+            total: stats.Reading.total,
+            scaled: readingScaled
+          }
+        },
+        total_score: totalScore,
+        cefr: cefrLabel
+      };
+
+      const saveStatus = await saveResultToSheet(payload);
+
+      document.getElementById("report-name").textContent = payload.participant_name;
       document.getElementById("report-meta").textContent = `Paket: ${currentPaket} • Kode: ${currentCode || "-"} • ${new Date().toLocaleDateString("id-ID")}`;
       document.getElementById("report-total-score").textContent = String(totalScore);
 
@@ -791,9 +848,14 @@
       `;
 
       document.getElementById("cefr-summary").innerHTML =
-        `<strong>Estimasi Level CEFR:</strong> ${getCefrEstimate(totalScore)} &bull; <em>Catatan: Skor konversi dihitung dari proporsi jawaban benar per bagian pada paket aktif dan disesuaikan ke skala resmi TOEFL ITP (310–677).</em>`;
+        `<strong>Estimasi Level CEFR:</strong> ${cefrLabel} &bull; <strong>Status Sheet:</strong> ${saveStatus.message} &bull; <em>Catatan: Skor konversi dihitung dari proporsi jawaban benar per bagian pada paket aktif dan disesuaikan ke skala resmi TOEFL ITP (310–677).</em>`;
 
       document.getElementById("review-container").innerHTML = reviewHtml;
+
+      finishBtns.forEach((b) => {
+        b.disabled = false;
+        if (b.dataset.origText) b.textContent = b.dataset.origText;
+      });
 
       document.getElementById("exam-card").style.display = "none";
       document.getElementById("result-card").style.display = "block";
