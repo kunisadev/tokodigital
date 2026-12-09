@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akses Gratis — Toko Digital</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .box {
+      max-width: 520px;
+      margin: 28px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .top-link {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #186049;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .top-link:hover { text-decoration: underline; }
+    h1 {
+      font-size: 21px;
+      margin: 0 0 8px;
+      color: #186049;
+    }
+    p.lead {
+      font-size: 13.5px;
+      color: #475569;
+      margin: 0 0 18px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    input:focus {
+      outline: 2px solid rgba(24, 96, 73, 0.25);
+      border-color: #186049;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #186049;
+      color: #ffffff;
+      transition: background-color 0.15s ease;
+    }
+    .btn:hover { background: #104534; }
+    .err {
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+    .unlocked {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+    }
+    .unlocked-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #14532d;
+      margin-bottom: 4px;
+    }
+    .unlocked-sub {
+      font-size: 12.5px;
+      color: #166534;
+      margin-bottom: 14px;
+    }
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resource-item {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .resource-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .resource-desc {
+      font-size: 12px;
+      color: #475569;
+    }
+    .btn-open {
+      text-decoration: none;
+      background: #d98327;
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-open:hover { background: #b86b1b; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <a href="./index.html" class="top-link">&larr; Kembali ke Toko Digital</a>
+    <h1>Akses Materi Gratis</h1>
+    <p class="lead">Masukkan nama dan alamat email Anda untuk langsung membuka akses materi gratis.</p>
+
+    <form id="free-access-form">
+      <div class="field">
+        <label for="user-name">Nama Lengkap</label>
+        <input type="text" id="user-name" placeholder="Contoh: Rina Sari" required />
+      </div>
+
+      <div class="field">
+        <label for="user-email">Alamat Email</label>
+        <input type="email" id="user-email" placeholder="contoh: nama@email.com" required />
+      </div>
+
+      <button type="submit" id="btn-submit" class="btn">Dapatkan Akses Gratis</button>
+    </form>
+
+    <div id="status-msg" class="err"></div>
+
+    <div id="unlocked-box" class="unlocked">
+      <div class="unlocked-title" id="greeting-text">Akses Gratis Terbuka</div>
+      <div class="unlocked-sub" id="recorded-email"></div>
+      <div class="resource-list" id="resource-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // Opsional: isi URL Google Apps Script jika ingin mencatat nama & email ke Google Sheets
+    const LOG_WEBHOOK_URL = "";
+
+    // Daftar materi/tautan gratis yang dibuka setelah isi nama & email
+    const FREE_RESOURCES = [
+      {
+        title: "Mini Tryout & Kisi-Kisi Singkat SKD CPNS",
+        desc: "Latihan soal pengantar & tips manajemen waktu pengerjaan.",
+        url: "https://kunisadev.github.io/SimulasiCPNS26/"
+      },
+      {
+        title: "Panduan Dasar Tusuk Rajut (Rantai & Single Crochet)",
+        desc: "Pengenalan stitch dasar & persiapan bahan untuk pemula.",
+        url: "./index.html"
+      },
+      {
+        title: "Checklist Persiapan Pola & Bahan Menjahit",
+        desc: "Panduan ringkas ukuran dasar dan pengecekan alat jahit.",
+        url: "./index.html"
+      }
+    ];
+
+    const STORAGE_KEY = "tokodigital_free_access_v1";
+
+    function renderResources() {
+      const listEl = document.getElementById("resource-list");
+      listEl.innerHTML = FREE_RESOURCES.map(item => `
+        <div class="resource-item">
+          <div>
+            <div class="resource-name">${item.title}</div>
+            <div class="resource-desc">${item.desc}</div>
+          </div>
+          <a href="${item.url}" target="_blank" rel="noopener" class="btn-open">Buka &rarr;</a>
+        </div>
+      `).join("");
+    }
+
+    function showUnlocked(name, email) {
+      document.getElementById("greeting-text").textContent = `Halo, ${name}! Akses gratis Anda sudah aktif.`;
+      document.getElementById("recorded-email").textContent = `Terdaftar dengan email: ${email}`;
+      renderResources();
+      document.getElementById("unlocked-box").style.display = "block";
+    }
+
+    async function sendLogIfConfigured(name, email) {
+      if (!LOG_WEBHOOK_URL) return;
+      try {
+        await fetch(LOG_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "free_lead",
+            nama: name,
+            email: email,
+            waktu: new Date().toISOString()
+          })
+        });
+      } catch (_) {
+        // Abaikan error jaringan log agar akses gratis tetap lancar
+      }
+    }
+
+    // Muat ulang status jika pengguna sudah pernah mengisi di browser yang sama
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && saved.name && saved.email) {
+      document.getElementById("user-name").value = saved.name;
+      document.getElementById("user-email").value = saved.email;
+      showUnlocked(saved.name, saved.email);
+    }
+
+    document.getElementById("free-access-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("user-name").value.trim();
+      const email = document.getElementById("user-email").value.trim().toLowerCase();
+      const msgEl = document.getElementById("status-msg");
+      const btn = document.getElementById("btn-submit");
+
+      msgEl.textContent = "";
+
+      if (!name || name.length < 2) {
+        msgEl.textContent = "Silakan isi nama Anda terlebih dahulu.";
+        return;
+      }
+      if (!email || !email.includes("@")) {
+        msgEl.textContent = "Silakan masukkan alamat email yang valid.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Membuka Akses...";
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, email }));
+      await sendLogIfConfigured(name, email);
+      showUnlocked(name, email);
+
+      btn.disabled = false;
+      btn.textContent = "Dapatkan Akses Gratis";
+    });
+  </script>
+</body>
+</html>
