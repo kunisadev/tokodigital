@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Produk Digital — Rajut & Menjahit</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f3d68;
+      --primary-dark: #092744;
+      --accent: #d98327;
+      --accent-dark: #b86b1b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { background: var(--accent-dark); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    /* Hero */
+    .hero {
+      max-width: 1100px;
+      width: 100%;
+      margin: 22px auto 0;
+      padding: 0 18px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h1 {
+      font-size: 26px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      color: #e2e8f0;
+      font-size: 14.5px;
+      max-width: 600px;
+    }
+
+    /* Filter & Search */
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px 48px;
+      flex: 1;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      min-width: 240px;
+      color: var(--text);
+    }
+
+    /* Grid Produk */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .product-card h2 {
+      font-size: 17.5px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .product-card .desc {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .product-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .status-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Responsive HP */
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-card h1 { font-size: 22px; }
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .search-input { width: 100%; min-width: 0; }
+      .nav-wrap { padding: 12px 14px; }
+      .hero { padding: 0 14px; margin-top: 16px; }
+      main { padding: 18px 14px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">Toko Panduan Digital</a>
+      <div class="nav-links">
+        <a href="./sukses.html" class="btn btn-outline">Ambil Kode Akses</a>
+        <a href="./projects.html" class="btn btn-primary">Buka Panduan</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <h1>Semua Panduan Rajut &amp; Menjahit di Satu Tempat</h1>
+        <p>Pilih produk yang ingin dibeli, selesaikan pembayaran lewat Mayar, lalu ambil kode akses sekali pakai untuk membuka panduan serta mengunduh PDF atau menyalin ke Google Sites.</p>
+      </div>
+      <a href="./sukses.html" class="btn btn-accent">Sudah Bayar? Ambil Kode &rarr;</a>
+    </div>
+  </section>
+
+  <main>
+    <div class="controls">
+      <div class="tabs" id="category-tabs">
+        <button type="button" class="tab-btn active" data-category="ALL">Semua</button>
+        <button type="button" class="tab-btn" data-category="Rajut">Rajut</button>
+        <button type="button" class="tab-btn" data-category="Menjahit">Menjahit</button>
+      </div>
+      <input type="search" id="search-input" class="search-input" placeholder="Cari panduan rajut atau menjahit..." />
+    </div>
+
+    <div id="catalog-status" class="status-note">Memuat katalog produk...</div>
+    <div class="grid" id="product-grid"></div>
+  </main>
+
+  <footer>
+    Pembayaran terpusat via Mayar &bull; Kode akses sekali pakai &bull; Siap unduh PDF &amp; salin ke Google Sites
+  </footer>
+
+  <script>
+    const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTqifRiTsbEMK9zToQD4o-hntAGwftV2vmbH-jSdTM16SwRdTKTVhxCqBwZvuPYhgu7q9URbYza_oC8/pub?output=csv";
+    const SUCCESS_PAGE_URL = "./sukses.html";
+
+    // Produk cadangan jika CSV belum diisi atau sedang gagal diakses
+    const FALLBACK_PRODUCTS = [
+      {
+        kode: "RAJUT-ALL",
+        kategori: "Rajut",
+        judul: "Akses Panduan Project Rajut (Project 1, 2, dst.)",
+        deskripsi: "Daftar lengkap link project rajut dengan kode akses sekali pakai, siap cetak PDF dan salin ke Google Sites.",
+        harga: "Rp15.000",
+        linkMayar: SUCCESS_PAGE_URL
+      },
+      {
+        kode: "JAHIT-ALL",
+        kategori: "Menjahit",
+        judul: "Akses Panduan Project Menjahit (Project 1, 2, dst.)",
+        deskripsi: "Panduan langkah menjahit dan pola dengan kode akses sekali pakai serta format siap salin ke Google Sites.",
+        harga: "Rp15.000",
+        linkMayar: SUCCESS_PAGE_URL
+      }
+    ];
+
+    let allProducts = [...FALLBACK_PRODUCTS];
+    let selectedCategory = "ALL";
+    let searchText = "";
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function formatRupiah(val) {
+      if (!val) return "Hubungi Penjual";
+      if (/rp/i.test(val)) return val;
+      const num = Number(String(val).replace(/[^\d]/g, ""));
+      if (!num) return val;
+      return "Rp" + num.toLocaleString("id-ID");
+    }
+
+    async function loadProductsFromCsv() {
+      const statusEl = document.getElementById("catalog-status");
+      try {
+        const res = await fetch(CATALOG_CSV_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("Gagal mengambil CSV");
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length <= 1) {
+          statusEl.textContent = "Menampilkan daftar produk utama.";
+          renderProducts();
+          return;
+        }
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idxKode = headers.findIndex(h => h.includes("kode_produk") || h === "kode");
+        const idxKat = headers.findIndex(h => h.includes("kategori"));
+        const idxJudul = headers.findIndex(h => h.includes("judul") || h.includes("nama") || h.includes("produk"));
+        const idxDesc = headers.findIndex(h => h.includes("deskripsi") || h.includes("ket") || h.includes("detail"));
+        const idxHarga = headers.findIndex(h => h.includes("harga") || h.includes("nominal"));
+        const idxMayar = headers.findIndex(h => h.includes("mayar") || h.includes("link") || h.includes("url"));
+        const idxAktif = headers.findIndex(h => h.includes("status") || h.includes("aktif"));
+
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const judul = idxJudul >= 0 ? cols[idxJudul] : "";
+          if (!judul) continue;
+          const statusAktif = idxAktif >= 0 ? (cols[idxAktif] || "AKTIF").toUpperCase() : "AKTIF";
+          if (statusAktif === "NONAKTIF" || statusAktif === "TIDAK AKTIF" || statusAktif === "FALSE") continue;
+
+          parsed.push({
+            kode: idxKode >= 0 ? cols[idxKode] : "",
+            kategori: idxKat >= 0 && cols[idxKat] ? cols[idxKat] : "Umum",
+            judul,
+            deskripsi: idxDesc >= 0 && cols[idxDesc] ? cols[idxDesc] : "Panduan digital lengkap dengan kode akses sekali pakai.",
+            harga: formatRupiah(idxHarga >= 0 ? cols[idxHarga] : ""),
+            linkMayar: idxMayar >= 0 && cols[idxMayar] ? cols[idxMayar] : SUCCESS_PAGE_URL
+          });
+        }
+
+        if (parsed.length > 0) {
+          allProducts = parsed;
+          statusEl.textContent = `Menampilkan ${parsed.length} produk digital.`;
+        } else {
+          statusEl.textContent = "Menampilkan daftar produk utama.";
+        }
+      } catch (err) {
+        statusEl.textContent = "Menampilkan daftar produk utama.";
+      }
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const q = searchText.toLowerCase();
+
+      const filtered = allProducts.filter(item => {
+        const matchCat =
+          selectedCategory === "ALL" ||
+          item.kategori.toLowerCase().includes(selectedCategory.toLowerCase());
+        const matchSearch =
+          !q ||
+          item.judul.toLowerCase().includes(q) ||
+          item.deskripsi.toLowerCase().includes(q) ||
+          item.kategori.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="status-note">Tidak ada produk yang cocok dengan filter atau pencarian.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="product-card">
+          <div>
+            <span class="badge">${item.kategori}</span>
+            <h2>${item.judul}</h2>
+            <p class="desc">${item.deskripsi}</p>
+          </div>
+          <div class="product-foot">
+            <span class="price">${item.harga}</span>
+            <a href="${item.linkMayar}" target="_blank" rel="noopener" class="btn btn-accent">Beli Sekarang</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCategory = btn.dataset.category;
+        renderProducts();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      searchText = e.target.value.trim();
+      renderProducts();
+    });
+
+    loadProductsFromCsv();
+  </script>
+</body>
+</html>
