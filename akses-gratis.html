@@ -84,68 +84,13 @@
       margin-top: 10px;
       min-height: 18px;
     }
-    .unlocked {
-      display: none;
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 10px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-    }
-    .unlocked-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #14532d;
-      margin-bottom: 4px;
-    }
-    .unlocked-sub {
-      font-size: 12.5px;
-      color: #166534;
-      margin-bottom: 14px;
-    }
-    .resource-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .resource-item {
-      background: #ffffff;
-      border: 1px solid #bbf7d0;
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .resource-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .resource-desc {
-      font-size: 12px;
-      color: #475569;
-    }
-    .btn-open {
-      text-decoration: none;
-      background: #d98327;
-      color: #ffffff;
-      padding: 8px 13px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .btn-open:hover { background: #b86b1b; }
   </style>
 </head>
 <body>
   <div class="box">
     <a href="./index.html" class="top-link">&larr; Kembali ke Toko Digital</a>
     <h1>Akses Materi Gratis</h1>
-    <p class="lead">Masukkan nama dan alamat email Anda untuk langsung membuka akses materi gratis.</p>
+    <p class="lead">Masukkan nama dan alamat email Anda untuk langsung menuju halaman produk.</p>
 
     <form id="free-access-form">
       <div class="field">
@@ -162,84 +107,44 @@
     </form>
 
     <div id="status-msg" class="err"></div>
-
-    <div id="unlocked-box" class="unlocked">
-      <div class="unlocked-title" id="greeting-text">Akses Gratis Terbuka</div>
-      <div class="unlocked-sub" id="recorded-email"></div>
-      <div class="resource-list" id="resource-list"></div>
-    </div>
   </div>
 
   <script>
-    // Opsional: isi URL Google Apps Script jika ingin mencatat nama & email ke Google Sheets
     const LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyW1jbyBOGPJ0cG8aGEtLhE3UfK1L4Llp5RQPe--iAvCjxJ8qaCKoNxCjOPLmlIYjdz/exec";
-
-    // Daftar materi/tautan gratis yang dibuka setelah isi nama & email
-    const FREE_RESOURCES = [
-      {
-        title: "Mini Tryout & Kisi-Kisi Singkat SKD CPNS",
-        desc: "Latihan soal pengantar & tips manajemen waktu pengerjaan.",
-        url: "https://kunisadev.github.io/SimulasiCPNS26/"
-      },
-      {
-        title: "Panduan Dasar Tusuk Rajut (Rantai & Single Crochet)",
-        desc: "Pengenalan stitch dasar & persiapan bahan untuk pemula.",
-        url: "./index.html"
-      },
-      {
-        title: "Checklist Persiapan Pola & Bahan Menjahit",
-        desc: "Panduan ringkas ukuran dasar dan pengecekan alat jahit.",
-        url: "./index.html"
-      }
-    ];
-
+    const TARGET_PRODUCT_URL = "https://kunisadev.github.io/tokodigital/produk.html";
     const STORAGE_KEY = "tokodigital_free_access_v1";
 
-    function renderResources() {
-      const listEl = document.getElementById("resource-list");
-      listEl.innerHTML = FREE_RESOURCES.map(item => `
-        <div class="resource-item">
-          <div>
-            <div class="resource-name">${item.title}</div>
-            <div class="resource-desc">${item.desc}</div>
-          </div>
-          <a href="${item.url}" target="_blank" rel="noopener" class="btn-open">Buka &rarr;</a>
-        </div>
-      `).join("");
+    function sendLogWithTimeout(name, email) {
+      if (!LOG_WEBHOOK_URL) return Promise.resolve();
+
+      const payload = JSON.stringify({
+        action: "free_access",
+        nama: name,
+        email: email,
+        waktu: new Date().toISOString()
+      });
+
+      const fetchPromise = fetch(LOG_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: payload
+      }).catch(() => {});
+
+      const timeoutPromise = new Promise(resolve => setTimeout(resolve, 1200));
+      return Promise.race([fetchPromise, timeoutPromise]);
     }
 
-    function showUnlocked(name, email) {
-      document.getElementById("greeting-text").textContent = `Halo, ${name}! Akses gratis Anda sudah aktif.`;
-      document.getElementById("recorded-email").textContent = `Terdaftar dengan email: ${email}`;
-      renderResources();
-      document.getElementById("unlocked-box").style.display = "block";
+    function goToProductPage(name, email) {
+      const separator = TARGET_PRODUCT_URL.includes("?") ? "&" : "?";
+      window.location.href = `${TARGET_PRODUCT_URL}${separator}nama=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`;
     }
 
-    async function sendLogIfConfigured(name, email) {
-      if (!LOG_WEBHOOK_URL) return;
-      try {
-        await fetch(LOG_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "free_access",
-            nama: name,
-            email: email,
-            waktu: new Date().toISOString()
-          })
-        });
-      } catch (_) {
-        // Abaikan error jaringan log agar akses gratis tetap lancar
-      }
-    }
-
-    // Muat ulang status jika pengguna sudah pernah mengisi di browser yang sama
+    // Isi otomatis kolom jika pengguna sudah pernah mendaftar di browser ini
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (saved && saved.name && saved.email) {
       document.getElementById("user-name").value = saved.name;
       document.getElementById("user-email").value = saved.email;
-      showUnlocked(saved.name, saved.email);
     }
 
     document.getElementById("free-access-form").addEventListener("submit", async (e) => {
@@ -249,6 +154,7 @@
       const msgEl = document.getElementById("status-msg");
       const btn = document.getElementById("btn-submit");
 
+      msgEl.style.color = "#b91c1c";
       msgEl.textContent = "";
 
       if (!name || name.length < 2) {
@@ -261,14 +167,13 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Membuka Akses...";
+      btn.textContent = "Mengalihkan...";
+      msgEl.style.color = "#186049";
+      msgEl.textContent = "Menyimpan data akses dan membuka halaman produk...";
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, email }));
-      await sendLogIfConfigured(name, email);
-      showUnlocked(name, email);
-
-      btn.disabled = false;
-      btn.textContent = "Dapatkan Akses Gratis";
+      await sendLogWithTimeout(name, email);
+      goToProductPage(name, email);
     });
   </script>
 </body>
