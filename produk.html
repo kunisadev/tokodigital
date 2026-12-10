@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daftar Project</title>
+  <title>Akses Produk Rajut</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #faf8ec; color: #182b24; margin: 0; padding: 20px; }
     .wrap { max-width: 720px; margin: 0 auto; }
@@ -20,20 +20,15 @@
 <body>
   <div class="wrap">
     <div id="project-list-section" class="card">
-      <h1>Daftar Project</h1>
-      <p class="sub">Pilih tautan di bawah ini untuk langsung membuka halaman yang dituju.</p>
+      <h1>Daftar Produk Rajut</h1>
+      <p class="sub">Pilih project rajut di bawah ini untuk langsung membuka panduannya.</p>
       <div id="project-items"></div>
     </div>
   </div>
 
   <script>
-    // Daftarkan link berbeda untuk setiap item di sini
+    // Hanya daftar tautan produk/project rajut
     const RAJUT_PROJECTS = [
-      {
-        title: "Simulasi CAT SKD CPNS 2026",
-        desc: "Buka halaman simulasi ujian di repository SimulasiCPNS26.",
-        url: "https://kunisadev.github.io/SimulasiCPNS26/"
-      },
       {
         title: "Project Rajut 1 — Tote Bag Dasar",
         desc: "Pola rantai, single crochet, dan ukuran alas tas.",
@@ -43,11 +38,6 @@
         title: "Project Rajut 2 — Pouch Ritsleting",
         desc: "Teknik sambungan rapi dan pemasangan furing/ritsleting.",
         url: "./project2.html"
-      },
-      {
-        title: "Simulasi Toelf 2026",
-        desc: "Simulasi Toefl.",
-        url: "./simulasi-toefl.html"
       }
     ];
 
